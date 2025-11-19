@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selection Sort - Visualizzatore Didattico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1em;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        input[type="number"],
+        input[type="range"],
+        select {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            cursor: pointer;
+            background: white;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background: #218838;
+        }
+
+        .btn-start {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #5568d3;
+        }
+
+        .btn-pause {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-pause:hover {
+            background: #e0a800;
+        }
+
+        .btn-reset {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #c82333;
+        }
+
+        .btn-step {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-step:hover {
+            background: #138496;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .visualization {
+            min-height: 300px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .visualization.cells-mode {
+            align-items: center;
+            min-height: 150px;
+        }
+
+        .bar {
+            flex: 1;
+            max-width: 60px;
+            background: #6c757d;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            padding-bottom: 5px;
+        }
+
+        .cell {
+            flex: 1;
+            max-width: 80px;
+            min-width: 60px;
+            height: 80px;
+            background: #6c757d;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 3px solid #555;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell .value {
+            font-size: 1.5em;
+            margin-bottom: 3px;
+        }
+
+        .cell .index {
+            font-size: 0.8em;
+            opacity: 0.8;
+            position: absolute;
+            bottom: 5px;
+        }
+
+        .bar.current,
+        .cell.current {
+            background: #ffc107;
+            transform: scale(1.05);
+        }
+
+        .bar.minimum,
+        .cell.minimum {
+            background: #dc3545;
+            transform: scale(1.1);
+        }
+
+        .bar.sorted,
+        .cell.sorted {
+            background: #28a745;
+        }
+
+        .bar.comparing,
+        .cell.comparing {
+            background: #17a2b8;
+        }
+
+        .cell.current {
+            border-color: #ff9800;
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.5);
+        }
+
+        .cell.minimum {
+            border-color: #b71c1c;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
+        }
+
+        .cell.sorted {
+            border-color: #1b5e20;
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .cell.comparing {
+            border-color: #006064;
+            box-shadow: 0 0 15px rgba(23, 162, 184, 0.5);
+        }
+
+        .info-panel {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .step-info {
+            font-size: 1em;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        .algorithm-info {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .algorithm-info h3 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .algorithm-info p {
+            line-height: 1.5;
+            color: #856404;
+            font-size: 0.95em;
+        }
+
+        .algorithm-info ul {
+            margin-top: 8px;
+            margin-left: 20px;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .code-section {
+            background: #282c34;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .code-section h3 {
+            color: #61dafb;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+        }
+
+        .code-container {
+            background: #1e1e1e;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre;
+        }
+
+        .code-line {
+            display: block;
+            padding: 2px 10px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            color: #e0e0e0;
+        }
+
+        .code-line.active {
+            background: rgba(255, 193, 7, 0.25);
+            border-left-color: #ffc107;
+            transform: translateX(5px);
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.3);
+        }
+
+        .code-keyword {
+            color: #e78bff;
+            font-weight: bold;
+        }
+
+        .code-function {
+            color: #4fc3f7;
+        }
+
+        .code-variable {
+            color: #ff7597;
+        }
+
+        .code-number {
+            color: #ffb86c;
+        }
+
+        .code-comment {
+            color: #9aa5b1;
+            font-style: italic;
+        }
+
+        .code-operator {
+            color: #7dd3fc;
+        }
+
+        .code-string {
+            color: #a5d6a7;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .bar {
+                max-width: 40px;
+            }
+
+            .cell {
+                max-width: 50px;
+                min-width: 45px;
+                height: 70px;
+            }
+
+            .cell .value {
+                font-size: 1.2em;
+            }
+
+            .cell .index {
+                font-size: 0.7em;
+            }
+
+            .code-container {
+                font-size: 11px;
+            }
+
+            .stat-card .value {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 Selection Sort Visualizer</h1>
+        <p class="subtitle">Impara l'algoritmo di ordinamento passo dopo passo</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="arraySize">Dimensione Array (N):</label>
+                <input type="number" id="arraySize" min="5" max="20" value="10">
+            </div>
+
+            <div class="control-group">
+                <label for="visualizationType">Tipo Visualizzazione:</label>
+                <select id="visualizationType" onchange="changeVisualizationType()">
+                    <option value="bars">Istogramma</option>
+                    <option value="cells">Celle Array</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="speed">Velocità:</label>
+                <input type="range" id="speed" min="100" max="2000" value="1000" step="100">
+                <small id="speedValue">1000 ms</small>
+            </div>
+
+            <button class="btn-generate" onclick="generateArray()">Genera Nuovo Array</button>
+            <button class="btn-start" id="startBtn" onclick="startSort()">Avvia Ordinamento</button>
+            <button class="btn-pause" id="pauseBtn" onclick="pauseSort()" disabled>Pausa</button>
+            <button class="btn-step" id="stepBtn" onclick="stepSort()" disabled>Passo Successivo</button>
+            <button class="btn-reset" onclick="resetSort()">Reset</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h4>Confronti</h4>
+                <div class="value" id="comparisons">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Scambi</h4>
+                <div class="value" id="swaps">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Passata</h4>
+                <div class="value" id="pass">0</div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📋 Stato Corrente</h3>
+            <div class="step-info" id="stepInfo">
+                Premi "Genera Nuovo Array" per iniziare
+            </div>
+        </div>
+
+        <div class="visualization" id="visualization">
+            <!-- Le barre saranno generate qui -->
+        </div>
+
+        <div class="code-section">
+                <h3>💻 Codice C++ - Selection Sort</h3>
+                <div class="code-container">
+                    <code>
+<span class="code-line" data-line="1"><span class="code-keyword">void</span> <span class="code-function">selectionSort</span>(<span class="code-keyword">int</span> arr[], <span class="code-keyword">int</span> n) {</span>
+<span class="code-line" data-line="2">    <span class="code-comment">// Itera su tutti gli elementi</span></span>
+<span class="code-line" data-line="3">    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> <span class="code-variable">i</span> <span class="code-operator">=</span> <span class="code-number">0</span>; <span class="code-variable">i</span> <span class="code-operator">&lt;</span> n <span class="code-operator">-</span> <span class="code-number">1</span>; <span class="code-variable">i</span><span class="code-operator">++</span>) {</span>
+<span class="code-line" data-line="4">        <span class="code-comment">// Trova minimo nella parte non ordinata</span></span>
+<span class="code-line" data-line="5">        <span class="code-keyword">int</span> <span class="code-variable">minIndex</span> <span class="code-operator">=</span> <span class="code-variable">i</span>;</span>
+<span class="code-line" data-line="6">        </span>
+<span class="code-line" data-line="7">        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> <span class="code-variable">j</span> <span class="code-operator">=</span> <span class="code-variable">i</span> <span class="code-operator">+</span> <span class="code-number">1</span>; <span class="code-variable">j</span> <span class="code-operator">&lt;</span> n; <span class="code-variable">j</span><span class="code-operator">++</span>) {</span>
+<span class="code-line" data-line="8">            <span class="code-comment">// Confronta con minimo corrente</span></span>
+<span class="code-line" data-line="9">            <span class="code-keyword">if</span> (arr[<span class="code-variable">j</span>] <span class="code-operator">&lt;</span> arr[<span class="code-variable">minIndex</span>]) {</span>
+<span class="code-line" data-line="10">                <span class="code-variable">minIndex</span> <span class="code-operator">=</span> <span class="code-variable">j</span>;</span>
+<span class="code-line" data-line="11">            }</span>
+<span class="code-line" data-line="12">        }</span>
+<span class="code-line" data-line="13">        </span>
+<span class="code-line" data-line="14">        <span class="code-comment">// Scambia minimo con primo elemento</span></span>
+<span class="code-line" data-line="15">        <span class="code-keyword">if</span> (<span class="code-variable">minIndex</span> <span class="code-operator">!=</span> <span class="code-variable">i</span>) {</span>
+<span class="code-line" data-line="16">            <span class="code-keyword">int</span> <span class="code-variable">temp</span> <span class="code-operator">=</span> arr[<span class="code-variable">i</span>];</span>
+<span class="code-line" data-line="17">            arr[<span class="code-variable">i</span>] <span class="code-operator">=</span> arr[<span class="code-variable">minIndex</span>];</span>
+<span class="code-line" data-line="18">            arr[<span class="code-variable">minIndex</span>] <span class="code-operator">=</span> <span class="code-variable">temp</span>;</span>
+<span class="code-line" data-line="19">        }</span>
+<span class="code-line" data-line="20">    }</span>
+<span class="code-line" data-line="21">}</span>
+                    </code>
+                </div>
+            </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #6c757d;"></div>
+                <span>Non ordinato</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffc107;"></div>
+                <span>Elemento corrente</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #17a2b8;"></div>
+                <span>Confronto</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #dc3545;"></div>
+                <span>Minimo trovato</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #28a745;"></div>
+                <span>Ordinato</span>
+            </div>
+        </div>
+
+        <div class="algorithm-info">
+            <h3>📚 Come funziona il Selection Sort?</h3>
+            <p>
+                Il Selection Sort è un algoritmo di ordinamento semplice che divide l'array in due parti: 
+                una parte ordinata (a sinistra) e una non ordinata (a destra).
+            </p>
+            <ul>
+                <li><strong>Passo 1:</strong> Trova l'elemento minimo nella parte non ordinata</li>
+                <li><strong>Passo 2:</strong> Scambialo con il primo elemento della parte non ordinata</li>
+                <li><strong>Passo 3:</strong> Sposta il confine tra ordinato e non ordinato di una posizione</li>
+                <li><strong>Passo 4:</strong> Ripeti fino a ordinare tutto l'array</li>
+            </ul>
+            <p style="margin-top: 10px;">
+                <strong>Complessità temporale:</strong> O(n²) - sia nel caso migliore che peggiore<br>
+                <strong>Complessità spaziale:</strong> O(1) - ordinamento in place
+            </p>
+            <p style="margin-top: 15px; padding: 15px; background: #e3f2fd; border-radius: 5px;">
+                💡 <strong>Suggerimento:</strong> Prova entrambe le visualizzazioni!<br>
+                • <strong>Istogramma</strong>: mostra visivamente le differenze di grandezza tra i valori<br>
+                • <strong>Celle Array</strong>: rappresenta la struttura dati reale con indici visibili
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let array = [];
+        let originalArray = [];
+        let isRunning = false;
+        let isPaused = false;
+        let timeoutId = null;
+        let visualizationType = 'bars'; // 'bars' o 'cells'
+        
+        // Statistiche
+        let comparisons = 0;
+        let swaps = 0;
+        let currentPass = 0;
+        
+        // Stato dell'algoritmo
+        let i = 0; // Indice della parte ordinata
+        let j = 0; // Indice di ricerca del minimo
+        let minIndex = 0; // Indice del minimo corrente
+        let phase = 'findMin'; // 'findMin' o 'swap'
+
+        // Aggiorna il valore della velocità
+        document.getElementById('speed').addEventListener('input', function() {
+            document.getElementById('speedValue').textContent = this.value + ' ms';
+        });
+
+        function highlightCodeLine(lineNumber) {
+            // Rimuovi evidenziazione precedente
+            document.querySelectorAll('.code-line').forEach(line => {
+                line.classList.remove('active');
+            });
+            
+            // Evidenzia la riga corrente (senza scroll automatico)
+            if (lineNumber > 0) {
+                const line = document.querySelector(`[data-line="${lineNumber}"]`);
+                if (line) {
+                    line.classList.add('active');
+                }
+            }
+        }
+
+        function changeVisualizationType() {
+            visualizationType = document.getElementById('visualizationType').value;
+            const visualization = document.getElementById('visualization');
+            
+            // Aggiorna la classe del container
+            if (visualizationType === 'cells') {
+                visualization.classList.add('cells-mode');
+            } else {
+                visualization.classList.remove('cells-mode');
+            }
+            
+            // Ridisegna l'array con il nuovo tipo
+            if (isRunning || isPaused) {
+                // Se l'ordinamento è in corso, mantieni lo stato attuale
+                visualizeArray(i === 0 && j === 0 ? -1 : i, minIndex, j, i);
+            } else {
+                visualizeArray();
+            }
+        }
+
+        function generateArray() {
+            const size = parseInt(document.getElementById('arraySize').value);
+            array = [];
+            originalArray = [];
+            
+            for (let i = 0; i < size; i++) {
+                const value = Math.floor(Math.random() * 100) + 1;
+                array.push(value);
+                originalArray.push(value);
+            }
+            
+            resetSort();
+            visualizeArray();
+            highlightCodeLine(0); // Rimuovi evidenziazione
+            updateStepInfo('Array generato! Premi "Avvia Ordinamento" per iniziare.');
+        }
+
+        function visualizeArray(currentIdx = -1, minIdx = -1, comparingIdx = -1, sortedUpTo = -1) {
+            const visualization = document.getElementById('visualization');
+            visualization.innerHTML = '';
+            
+            const maxValue = Math.max(...array);
+            
+            array.forEach((value, index) => {
+                if (visualizationType === 'bars') {
+                    // Visualizzazione a istogramma
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
+                    
+                    // Calcola l'altezza proporzionale
+                    const height = (value / maxValue) * 250;
+                    bar.style.height = height + 'px';
+                    bar.textContent = value;
+                    
+                    // Applica le classi appropriate
+                    if (index < sortedUpTo) {
+                        bar.classList.add('sorted');
+                    } else if (index === currentIdx) {
+                        bar.classList.add('current');
+                    } else if (index === minIdx) {
+                        bar.classList.add('minimum');
+                    } else if (index === comparingIdx) {
+                        bar.classList.add('comparing');
+                    }
+                    
+                    visualization.appendChild(bar);
+                } else {
+                    // Visualizzazione a celle
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    // Crea la struttura della cella
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'value';
+                    valueSpan.textContent = value;
+                    
+                    const indexSpan = document.createElement('span');
+                    indexSpan.className = 'index';
+                    indexSpan.textContent = `[${index}]`;
+                    
+                    cell.appendChild(valueSpan);
+                    cell.appendChild(indexSpan);
+                    
+                    // Applica le classi appropriate
+                    if (index < sortedUpTo) {
+                        cell.classList.add('sorted');
+                    } else if (index === currentIdx) {
+                        cell.classList.add('current');
+                    } else if (index === minIdx) {
+                        cell.classList.add('minimum');
+                    } else if (index === comparingIdx) {
+                        cell.classList.add('comparing');
+                    }
+                    
+                    visualization.appendChild(cell);
+                }
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('comparisons').textContent = comparisons;
+            document.getElementById('swaps').textContent = swaps;
+            document.getElementById('pass').textContent = currentPass;
+        }
+
+        function updateStepInfo(message) {
+            document.getElementById('stepInfo').textContent = message;
+        }
+
+        function resetSort() {
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+            
+            array = [...originalArray];
+            isRunning = false;
+            isPaused = false;
+            comparisons = 0;
+            swaps = 0;
+            currentPass = 0;
+            i = 0;
+            j = 0;
+            minIndex = 0;
+            phase = 'findMin';
+            
+            updateStats();
+            visualizeArray();
+            highlightCodeLine(0); // Rimuovi evidenziazione
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stepBtn').disabled = false;
+            updateStepInfo('Array resettato. Premi "Avvia Ordinamento" per iniziare.');
+        }
+
+        function startSort() {
+            if (array.length === 0) {
+                alert('Genera prima un array!');
+                return;
+            }
+            
+            isRunning = true;
+            isPaused = false;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stepBtn').disabled = true;
+            
+            if (i === 0 && j === 0) {
+                currentPass = 1;
+                highlightCodeLine(1); // void selectionSort
+                updateStepInfo(`Inizio ordinamento. Passata ${currentPass}: cerco il minimo da posizione ${i}`);
+            } else {
+                updateStepInfo('Ordinamento ripreso...');
+            }
+            
+            continueSort();
+        }
+
+        function pauseSort() {
+            isPaused = true;
+            isRunning = false;
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stepBtn').disabled = false;
+            updateStepInfo('Ordinamento in pausa. Premi "Avvia" per continuare o "Passo Successivo" per avanzare manualmente.');
+        }
+
+        function stepSort() {
+            if (array.length === 0) {
+                alert('Genera prima un array!');
+                return;
+            }
+            
+            executeStep();
+        }
+
+        function continueSort() {
+            if (!isRunning || isPaused) return;
+            
+            const speed = parseInt(document.getElementById('speed').value);
+            
+            timeoutId = setTimeout(() => {
+                executeStep();
+                if (isRunning && !isPaused) {
+                    continueSort();
+                }
+            }, speed);
+        }
+
+        function executeStep() {
+            if (i >= array.length - 1) {
+                // Ordinamento completato
+                visualizeArray(-1, -1, -1, array.length);
+                highlightCodeLine(21); // Fine funzione
+                updateStepInfo('✅ Ordinamento completato! L\'array è ora ordinato.');
+                isRunning = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('stepBtn').disabled = true;
+                return;
+            }
+            
+            if (phase === 'findMin') {
+                if (j === i) {
+                    // Inizia una nuova ricerca del minimo
+                    highlightCodeLine(3); // for (int i = 0; i < n - 1; i++)
+                    minIndex = i;
+                    highlightCodeLine(5); // int minIndex = i;
+                    j = i + 1;
+                    updateStepInfo(`Passata ${currentPass}: inizio ricerca del minimo da posizione ${i}. Assumo che il minimo sia ${array[minIndex]} (posizione ${minIndex}).`);
+                    visualizeArray(i, minIndex, -1, i);
+                } else if (j < array.length) {
+                    // Confronta con il prossimo elemento
+                    highlightCodeLine(7); // for (int j = i + 1; j < n; j++)
+                    comparisons++;
+                    updateStats();
+                    
+                    highlightCodeLine(9); // if (arr[j] < arr[minIndex])
+                    
+                    if (array[j] < array[minIndex]) {
+                        highlightCodeLine(10); // minIndex = j;
+                        updateStepInfo(`Confronto ${array[j]} (pos ${j}) con minimo corrente ${array[minIndex]} (pos ${minIndex}). ${array[j]} è più piccolo! Nuovo minimo: ${array[j]}`);
+                        minIndex = j;
+                    } else {
+                        updateStepInfo(`Confronto ${array[j]} (pos ${j}) con minimo corrente ${array[minIndex]} (pos ${minIndex}). ${array[minIndex]} rimane il minimo.`);
+                    }
+                    
+                    visualizeArray(i, minIndex, j, i);
+                    j++;
+                } else {
+                    // Trovato il minimo, passa alla fase di scambio
+                    highlightCodeLine(15); // if (minIndex != i)
+                    phase = 'swap';
+                    updateStepInfo(`Minimo trovato: ${array[minIndex]} alla posizione ${minIndex}. Ora lo scambio con l'elemento alla posizione ${i}.`);
+                }
+            } else if (phase === 'swap') {
+                // Esegui lo scambio se necessario
+                if (minIndex !== i) {
+                    highlightCodeLine(16); // int temp = arr[i];
+                    const temp = array[i];
+                    highlightCodeLine(17); // arr[i] = arr[minIndex];
+                    array[i] = array[minIndex];
+                    highlightCodeLine(18); // arr[minIndex] = temp;
+                    array[minIndex] = temp;
+                    swaps++;
+                    updateStats();
+                    updateStepInfo(`Scambio effettuato: ${array[i]} ↔ ${array[minIndex]}. L'elemento ${array[i]} è ora nella posizione corretta ${i}.`);
+                } else {
+                    updateStepInfo(`Nessuno scambio necessario. L'elemento ${array[i]} è già nella posizione corretta.`);
+                }
+                
+                visualizeArray(-1, -1, -1, i + 1);
+                
+                // Passa al prossimo elemento
+                i++;
+                j = i;
+                currentPass++;
+                phase = 'findMin';
+                
+                if (i < array.length - 1) {
+                    updateStats();
+                }
+            }
+        }
+
+        // Genera un array iniziale
+        generateArray();
+    </script>
+</body>
+</html>
